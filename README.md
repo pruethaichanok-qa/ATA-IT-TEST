@@ -1,258 +1,174 @@
-
-# GoREST API Automation Testing
+# GoREST API Automation Test Suite
 
 ## 1. Project Overview
 
-This project is an automated API testing suite developed
-to validate the GoREST public REST API.
+This project is an automated API test suite for the GoREST REST API.
 
-The project includes 40 test scenarios covering CRUD
-operations, input validation, authentication, pagination,
-filtering, boundary conditions, and data consistency.
+The purpose of this project is to verify that the API works correctly for both valid and invalid requests. The tests cover CRUD operations, input validation, error handling, and edge cases.
 
-Base URL: https://gorest.co.in/public/v2
+The project is designed to be easy to run, understand, maintain, and extend.
 
-## 2. Technologies Used
+**Base URL:** https://gorest.co.in/public/v2
+
+### Technologies Used
 
 - Java 17+
 - REST Assured
 - JUnit 5
 - Maven
-- Jackson
-- Dotenv
-- IntelliJ IDEA
 - Git and GitHub
 
-## 3. How to Run the Tests
+## 2. How to Run the Tests
 
 ### Prerequisites
 
-- Java JDK 17 or higher
-- Apache Maven
+- Java 17 or higher
+- Maven
 - Git
-- Valid GoREST API access token
 - Internet connection
+- Valid GoREST API access token
 
 ### Step 1: Clone the repository
 
-```bash
-git clone <repository-url>
-cd <repository-name>
-```
+`git clone https://github.com/YOUR_USERNAME/gorest-api-automation.git`
 
-### Step 2: Configure API authentication
+### Step 2: Open the project directory
 
-Obtain a valid API access token from:
+`cd gorest-api-automation`
 
-https://gorest.co.in/
+### Step 3: Set up the API access token
 
-Create a `.env` file in the project root directory,
-alongside `pom.xml`.
+Get an API access token from https://gorest.co.in/.
 
-Alternatively, copy the provided example file:
+Set the token as an environment variable.
 
-```bash
-cp .env.example .env
-```
+**macOS / Linux:**
 
-Update the `.env` file with your access token:
+`export GOREST_TOKEN="your_access_token"`
 
-```env
-GOREST_API_TOKEN=your_access_token
-```
+**Windows PowerShell:**
 
-The actual API token is excluded from version control
-for security purposes.
+`$env:GOREST_TOKEN="your_access_token"`
 
-### Step 3: Run all automated tests
+The token is not stored directly in the source code for security reasons.
 
-```bash
-mvn clean test
-```
+### Step 4: Run all tests
 
-### Step 4: Run an individual test
+`mvn clean test`
 
-```bash
-mvn -Dtest=User08_CreateValidUserTest test
-```
+### Step 5: Check the test results
 
-### Test Results
+The test results can be viewed in the terminal or in the following folder:
 
-Test execution results are displayed in the terminal.
+`target/surefire-reports/`
 
-Maven Surefire reports are available under:
+## 3. Architectural Decisions and Why
 
-```text
-target/surefire-reports/
-```
+I designed the test suite to keep the code simple, reusable, and easy to maintain.
 
-## 4. Architectural Decisions
+| Architectural Decision | Why I Chose It |
+|---|---|
+| Java and REST Assured | Easy to send API requests and check API responses. |
+| JUnit 5 | Helps organize and run automated tests. |
+| Maven | Makes it easy to manage dependencies and run tests with a single command. |
+| BaseTest class | Keeps common configurations and methods in one place to avoid repeating code. |
+| Reusable API methods | Allows common API operations to be reused across multiple test cases. |
+| Request and response handling | Makes it easier to prepare test data and validate API responses. |
+| Dynamic test data | Generates unique test data to avoid duplicate email issues. |
+| Reusable assertion methods | Reduces repeated validation code and keeps validations consistent. |
+| Independent test cases | Allows each test to run without depending on the results of other tests. |
+| Request and response logging | Helps investigate problems when a test fails. |
+| Environment variable | Keeps the API token separate from the source code for security. |
 
-### Shared BaseTest Class
+I chose this structure because I wanted the test suite to be easy for other team members to understand, maintain, and add new test cases in the future.
 
-A shared BaseTest class is used to centralize common
-configuration and reusable test functionality, including:
+## 4. Test Scenarios and Why I Chose Them
 
-- Base URL configuration
-- API token management
-- Test data preparation
-- Test user creation
-- Test data cleanup
+I selected the test scenarios based on the main API functions, business rules, and possible risks.
 
-This approach reduces code duplication and improves
-maintainability.
+I included both positive and negative test cases to check how the API responds to different situations.
 
-### Independent Test Classes
+### 4.1 Positive Test Scenarios
 
-Each test scenario is implemented in a separate Java
-class with a unique test case identifier.
+| Test Scenario | Why I Chose It |
+|---|---|
+| Create a user with valid data | To verify that a new user can be created successfully. |
+| Retrieve an existing user | To verify that the correct user information is returned. |
+| Update an existing user | To verify that user information can be changed successfully. |
+| Delete an existing user | To verify that a user can be deleted successfully. |
+| Retrieve a deleted user | To verify that a deleted user is no longer available. |
 
-This structure improves readability, traceability,
-individual test execution, and failure investigation.
+### 4.2 Negative Test Scenarios and Edge Cases
 
-### Given-When-Then Structure
+| Test Scenario | Why I Chose It |
+|---|---|
+| Create a user with missing required fields | To verify that required fields cannot be skipped. |
+| Create a user with empty field values | To verify that empty values are handled correctly. |
+| Create a user with an invalid email | To verify email format validation. |
+| Create a user with a duplicate email | To verify that duplicate emails are not allowed. |
+| Create a user with an invalid gender | To verify that invalid gender values are rejected. |
+| Create a user with an invalid status | To verify that invalid status values are rejected. |
+| Update a user with invalid data | To verify that validation rules also work when updating a user. |
+| Update a user with an invalid status | To verify that invalid status changes are not allowed. |
+| Retrieve a non-existent user | To verify that the API returns the correct error when a user does not exist. |
+| Update a non-existent user | To verify that a user who does not exist cannot be updated. |
+| Delete a non-existent user | To verify that the API handles requests to delete a user who does not exist. |
+| Access the API without valid authentication | To verify that protected operations require valid authentication. |
 
-REST Assured's Given-When-Then structure is used to
-separate request preparation, API execution, and
-response validation.
+### 4.3 What I Validate
 
-This makes the test flow easier to understand and
-maintain.
+Depending on the test scenario, I validate the following:
 
-### Dynamic Test Data Generation
+- HTTP status codes
+- Response body
+- Response field values
+- Error messages
+- Business rules
+- Data consistency
+- Authentication
 
-UUID-based email addresses are used where applicable
-to generate unique test data and minimize duplicate
-email conflicts.
+I chose these scenarios because checking only successful requests is not enough. It is also important to verify that the API handles invalid requests correctly and protects data from incorrect changes.
+
+## 5. What I Would Improve with More Time
+
+If I had more time, I would improve the following areas:
+
+### Data-Driven Testing
+
+Use parameterized tests to test multiple input values without writing similar test code repeatedly.
+
+### JSON Schema Validation
+
+Add JSON schema validation to check the response structure, required fields, and data types.
+
+### CI/CD Integration
+
+Use GitHub Actions to run automated tests automatically whenever the code is updated.
+
+### Test Reporting
+
+Use Allure Report to make test results easier to read and understand.
 
 ### Test Data Cleanup
 
-Created user IDs are tracked for cleanup after test
-execution.
+Improve the cleanup process to automatically remove test data after test execution.
 
-This approach reduces unnecessary test data and
-supports repeatable test execution.
+### More Test Coverage
 
-### Authentication Management
+Add more test scenarios, including boundary values, special characters, pagination, and filtering.
 
-API credentials are managed through environment
-configuration instead of being hardcoded in test
-scripts.
+### API Reliability Testing
 
-The .env file is excluded from Git to protect
-sensitive information.
+Add more tests to check response times, API rate limits, and unexpected API responses.
 
-### Response Validation and Logging
+### Parallel Test Execution
 
-Tests validate HTTP status codes, response fields,
-error messages, and data consistency.
+Explore running multiple tests at the same time to reduce execution time while considering API rate limits.
 
-Response logging is used to support troubleshooting
-and failure investigation.
+These improvements would help make the test suite more reliable, efficient, and easier to maintain.
 
-## 5. Test Coverage
+## 6. Conclusion
 
-| Category | Test Case ID | Total |
-|---|---|---:|
-| GET | User01 - User07 | 7 |
-| POST | User08 - User22 | 15 |
-| PUT | User23 - User36 | 14 |
-| DELETE | User37 - User40 | 4 |
-| Total | | 40 |
+This project focuses on testing important API functions, business rules, and error handling.
 
-### GET Operations
-
-- Retrieve all users
-- Retrieve an existing user
-- Retrieve a nonexistent user
-- Validate pagination
-- Validate filtering by status and gender
-
-These scenarios verify data retrieval, filtering,
-pagination, and resource availability.
-
-### POST Operations
-
-- Create a user with valid data
-- Create a user with an empty JSON object
-- Validate missing mandatory fields
-- Validate invalid email, gender, and status
-- Validate duplicate email
-- Validate name length boundaries
-- Validate missing and invalid authentication
-
-These scenarios verify user creation, mandatory
-field validation, input restrictions, data uniqueness,
-and authentication.
-
-### PUT Operations
-
-- Update all editable user fields
-- Update individual user fields
-- Verify unchanged fields
-- Validate duplicate email
-- Validate invalid input values
-- Update a nonexistent user
-- Validate missing and invalid authentication
-
-These scenarios verify update functionality,
-data integrity, input validation, and access control.
-
-### DELETE Operations
-
-- Delete an existing user
-- Verify that the deleted user cannot be retrieved
-- Delete a nonexistent user
-- Validate missing and invalid authentication
-
-These scenarios verify resource deletion, resource
-availability after deletion, and access control.
-
-## 6. Test Design Approach
-
-The following test design techniques were applied:
-
-- Positive Testing
-- Negative Testing
-- Equivalence Partitioning
-- Boundary Value Analysis
-- CRUD Testing
-- Authentication Testing
-- Data Integrity Testing
-
-The scenarios were selected to prioritize core API
-functionality, input validation, authentication,
-and data consistency.
-
-## 7. Future Improvements
-
-With additional development time, I would focus on:
-
-- Further separating API operations into dedicated
-  client and service layers.
-- Introducing dedicated request and response models.
-- Expanding reusable assertion utilities.
-- Implementing parameterized tests to reduce
-  repetitive test code.
-- Implementing JSON schema validation.
-- Integrating automated tests with GitHub Actions.
-- Integrating Allure reporting.
-- Expanding performance and reliability test coverage.
-- Improving failure logging and environment management.
-
-These improvements would increase scalability,
-maintainability, reusability, and test reliability.
-
-## 8. Known Considerations
-
-The test suite uses an external public API.
-
-Test execution may be affected by API availability,
-rate limits, access token validity, and changes
-to API behavior.
-
-Validation rules and boundary conditions should
-be reviewed against the API specification.
-
-Static test data, where used, may require updates
-if the corresponding API resources change.
+The test suite is designed to be simple, reusable, and easy to maintain. It also allows new test scenarios and improvements to be added in the future.

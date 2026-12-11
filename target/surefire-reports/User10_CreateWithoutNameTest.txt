@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: User10_CreateWithoutNameTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.359 s -- in User10_CreateWithoutNameTest

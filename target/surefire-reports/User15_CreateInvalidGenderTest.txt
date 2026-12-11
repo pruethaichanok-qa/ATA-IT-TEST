@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: User15_CreateInvalidGenderTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.337 s -- in User15_CreateInvalidGenderTest
